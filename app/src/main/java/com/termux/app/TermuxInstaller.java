@@ -102,7 +102,7 @@ final class TermuxInstaller {
             if(PREFIX_FILE_LIST == null || PREFIX_FILE_LIST.length == 0 || (PREFIX_FILE_LIST.length == 1 && TermuxConstants.TERMUX_TMP_PREFIX_DIR_PATH.equals(PREFIX_FILE_LIST[0].getAbsolutePath()))) {
                 Logger.logInfo(LOG_TAG, "The termux prefix directory \"" + TERMUX_PREFIX_DIR_PATH + "\" exists but is empty or only contains the tmp directory.");
             } else {
-                installLinuxStyleProfile();
+                installLinuxStyleProfile(activity);
                 whenDone.run();
                 return;
             }
@@ -242,7 +242,7 @@ final class TermuxInstaller {
                     }
 
                     Logger.logInfo(LOG_TAG, "Bootstrap packages installed successfully.");
-                    installLinuxStyleProfile();
+                    installLinuxStyleProfile(activity);
                     activity.runOnUiThread(whenDone);
 
                 } catch (final Exception e) {
@@ -261,29 +261,25 @@ final class TermuxInstaller {
         }.start();
     }
 
-    /** Menulis prompt berwarna ala Linux (user@host:path$) dan alias umum ke profile.d. Nonaktif bila ~/.termux/no-linux-style ada. */
-    static void installLinuxStyleProfile() {
+    /** Menulis prompt, alias, dan banner NEXORA (dari res/raw) ke prefix Termux. */
+    static void installLinuxStyleProfile(Activity activity) {
         try {
             File dir = new File(TERMUX_PREFIX_DIR_PATH + "/etc/profile.d");
             if (!dir.isDirectory() && !dir.mkdirs()) return;
-            File f = new File(dir, "00-linux-style.sh");
-            String script =
-                "# Linux-style prompt (dibuat otomatis oleh Termux). Hapus via: touch ~/.termux/no-linux-style\n" +
-                "[ -f \"$HOME/.termux/no-linux-style\" ] && return 0 2>/dev/null\n" +
-                "if [ -n \"$BASH_VERSION\" ]; then\n" +
-                "  PS1='\\[\\e[1;32m\\]\\u@termux\\[\\e[0m\\]:\\[\\e[1;34m\\]\\w\\[\\e[0m\\]\\$ '\n" +
-                "fi\n" +
-                "alias ls='ls --color=auto'\n" +
-                "alias ll='ls -alF --color=auto'\n" +
-                "alias la='ls -A --color=auto'\n" +
-                "alias grep='grep --color=auto'\n" +
-                "alias ..='cd ..'\n" +
-                "export LS_COLORS=\"${LS_COLORS:-di=1;34:ln=1;36:ex=1;32:so=35:bd=33:cd=33}\"\n";
-            java.io.FileOutputStream out = new java.io.FileOutputStream(f);
-            out.write(script.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            out.close();
+            copyRawTo(activity, R.raw.nexora_profile, new File(dir, "00-nexora-style.sh"));
+            copyRawTo(activity, R.raw.nexora_motd, new File(TERMUX_PREFIX_DIR_PATH + "/etc/motd"));
+            new File(dir, "00-linux-style.sh").delete(); // versi lama
         } catch (Exception e) {
-            Logger.logError(LOG_TAG, "Gagal menulis profile gaya Linux: " + e.getMessage());
+            Logger.logError(LOG_TAG, "Gagal menulis profile NEXORA: " + e.getMessage());
+        }
+    }
+
+    private static void copyRawTo(Activity activity, int resId, File dest) throws java.io.IOException {
+        try (java.io.InputStream in = activity.getResources().openRawResource(resId);
+             java.io.FileOutputStream out = new java.io.FileOutputStream(dest)) {
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
         }
     }
 

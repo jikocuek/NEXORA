@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - '**'
-  pull_request:
-    branches:
-      - master
-      - main
   workflow_dispatch:
 
 permissions:
@@ -29,66 +25,35 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build APKs
-        shell: bash {0}
+      - name: Build universal APK
+        env:
+          TERMUX_SPLIT_APKS_FOR_DEBUG_BUILDS: "0"
         run: |
-          exit_on_error() { echo "$1"; exit 1; }
-
-          CURRENT_VERSION_NAME="$(grep -m 1 -E '^\s+versionName "([^"]+)"$' ./app/build.gradle | sed -r 's/^\s+versionName "([^"]+)"$/\1/')"
-          RELEASE_VERSION_NAME="v$CURRENT_VERSION_NAME+${GITHUB_SHA:0:7}"
-
-          APK_DIR_PATH="./app/build/outputs/apk/debug"
-          APK_VERSION_TAG="$RELEASE_VERSION_NAME-debug"
-          APK_BASENAME_PREFIX="nexora_$APK_VERSION_TAG"
-
-          echo "APK_DIR_PATH=$APK_DIR_PATH" >> $GITHUB_ENV
-          echo "APK_BASENAME_PREFIX=$APK_BASENAME_PREFIX" >> $GITHUB_ENV
-          echo "RELEASE_TAG=nexora-build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}" >> $GITHUB_ENV
-
-          export TERMUX_APP_VERSION_NAME="${RELEASE_VERSION_NAME/v/}"
-          export TERMUX_APK_VERSION_TAG="$APK_VERSION_TAG"
           chmod +x ./gradlew
-          ./gradlew assembleDebug || exit_on_error "Build gagal."
+          ./gradlew assembleDebug
 
-          for abi in universal arm64-v8a armeabi-v7a x86_64 x86; do
-            test -f "$APK_DIR_PATH/${APK_BASENAME_PREFIX}_$abi.apk" || exit_on_error "APK $abi tidak ditemukan. Isi folder: $(ls "$APK_DIR_PATH")"
-          done
+          APK="$(ls ./app/build/outputs/apk/debug/*.apk | head -n 1)"
+          [ -f "$APK" ] || { echo "APK tidak ditemukan"; ls -R ./app/build/outputs; exit 1; }
 
-          (cd "$APK_DIR_PATH" && sha256sum ${APK_BASENAME_PREFIX}_*.apk > sha256sums)
+          mkdir -p dist
+          cp "$APK" dist/NEXORA.apk
+          ls -lh dist
+          echo "RELEASE_TAG=nexora-build-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
 
-      # Cadangan: muncul di halaman run -> Artifacts (GitHub otomatis membungkus zip, isinya file .apk)
-      - name: Upload APK as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: NEXORA-apk
-          path: |
-            ${{ env.APK_DIR_PATH }}/*.apk
-            ${{ env.APK_DIR_PATH }}/sha256sums
-          if-no-files-found: error
-
-      # Utama: file .apk langsung (tanpa zip) di halaman Releases.
-      - name: Publish APK to GitHub Release
-        if: github.event_name != 'pull_request'
+      # APK diunggah langsung sebagai file .apk (tanpa zip) ke halaman Releases.
+      - name: Publish NEXORA.apk to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          name: NEXORA ${{ env.RELEASE_TAG }}
-          prerelease: false
+          name: NEXORA build ${{ github.run_number }}
           make_latest: true
           fail_on_unmatched_files: true
-          body: |
-            Build otomatis NEXORA.
-            Unduh **nexora_*_universal.apk** untuk hampir semua HP, atau pilih APK sesuai ABI (arm64-v8a untuk HP modern).
-          files: |
-            ${{ env.APK_DIR_PATH }}/*.apk
-            ${{ env.APK_DIR_PATH }}/sha256sums
+          body: "Unduh **NEXORA.apk** lalu pasang di HP Android."
+          files: dist/NEXORA.apk
 
       - name: Show download link
-        if: github.event_name != 'pull_request'
         run: |
           {
-            echo "## NEXORA APK siap"
-            echo "Unduh langsung: https://github.com/${{ github.repository }}/releases/tag/${{ env.RELEASE_TAG }}"
-            echo ""
-            echo "Atau buka tab **Releases** di halaman utama repo."
+            echo "## NEXORA.apk siap"
+            echo "Unduh: https://github.com/${{ github.repository }}/releases/tag/${{ env.RELEASE_TAG }}"
           } >> "$GITHUB_STEP_SUMMARY"

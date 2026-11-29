@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="linux_bg">#300A24</color>
-    <color name="linux_panel">#241020</color>
-    <color name="linux_panel_dark">#1A0A17</color>
-    <color name="linux_accent">#E95420</color>
-    <color name="linux_text">#EEEEEC</color>
-    <color name="linux_text_dim">#AEA79F</color>
-    <color name="linux_selected">#3D1633</color>
+    <color name="linux_bg">#1A1B26</color>
+    <color name="linux_panel">#16161E</color>
+    <color name="linux_panel_dark">#101018</color>
+    <color name="linux_accent">#7AA2F7</color>
+    <color name="linux_text">#C0CAF5</color>
+    <color name="linux_text_dim">#565F89</color>
+    <color name="linux_selected">#292E42</color>
 </resources>
