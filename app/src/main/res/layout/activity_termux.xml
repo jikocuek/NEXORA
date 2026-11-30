@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="@drawable/nexora_bg"
     android:fitsSystemWindows="true">
 
     <RelativeLayout
@@ -111,8 +112,8 @@
             android:id="@+id/terminal_toolbar_view_pager"
             android:visibility="gone"
             android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:background="@color/linux_panel_dark"
+            android:layout_height="37.5dp"
+            android:background="@android:color/transparent"
             android:layout_alignParentBottom="true" />
 
     </RelativeLayout>

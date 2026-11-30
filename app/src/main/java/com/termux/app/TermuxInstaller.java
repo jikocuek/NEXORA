@@ -267,8 +267,7 @@ final class TermuxInstaller {
             File dir = new File(TERMUX_PREFIX_DIR_PATH + "/etc/profile.d");
             if (!dir.isDirectory() && !dir.mkdirs()) return;
             copyRawTo(activity, R.raw.nexora_profile, new File(dir, "00-nexora-style.sh"));
-            copyRawTo(activity, R.raw.nexora_motd, new File(TERMUX_PREFIX_DIR_PATH + "/etc/nexora-banner"));
-            new java.io.FileOutputStream(TERMUX_PREFIX_DIR_PATH + "/etc/motd").close(); // kosongkan motd bawaan agar tidak dobel
+            copyRawTo(activity, R.raw.nexora_motd, new File(TERMUX_PREFIX_DIR_PATH + "/etc/motd"));
             new File(dir, "00-linux-style.sh").delete(); // versi lama
         } catch (Exception e) {
             Logger.logError(LOG_TAG, "Gagal menulis profile NEXORA: " + e.getMessage());

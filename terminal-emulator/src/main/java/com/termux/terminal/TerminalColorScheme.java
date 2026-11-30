@@ -14,23 +14,23 @@ public final class TerminalColorScheme {
     /** http://upload.wikimedia.org/wikipedia/en/1/15/Xterm_256color_chart.svg, but with blue color brighter. */
     private static final int[] DEFAULT_COLORSCHEME = {
         // 16 original colors. First 8 are dim.
-        0xff15161e, // black
-        0xfff7768e, // dim red
-        0xff9ece6a, // dim green
-        0xffe0af68, // dim yellow
-        0xff7aa2f7, // dim blue
-        0xffbb9af7, // dim magenta
-        0xff7dcfff, // dim cyan
-        0xffa9b1d6, // dim white
+        0xff0a0a0a, // black
+        0xffe53935, // dim red
+        0xff4caf50, // dim green
+        0xffffb300, // dim yellow
+        0xff5c7cfa, // dim blue
+        0xffd05ce3, // dim magenta
+        0xff26c6da, // dim cyan
+        0xffcfcfcf, // dim white
         // Second 8 are bright:
-        0xff565f89, // medium grey
-        0xffff899d, // bright red
-        0xffb9f27c, // bright green
-        0xffffc777, // bright yellow
-        0xff89b4fa, // light blue
-        0xffcaa9fa, // bright magenta
-        0xff9be4ff, // bright cyan
-        0xffc0caf5, // bright white
+        0xff5a5a5a, // medium grey
+        0xffff5252, // bright red
+        0xff69f0ae, // bright green
+        0xffffd740, // bright yellow
+        0xff82a1ff, // light blue
+        0xffe27bf0, // bright magenta
+        0xff6effff, // bright cyan
+        0xffffffff, // bright white
 
         // 216 color cube, six shades of each color:
         0xff000000, 0xff00005f, 0xff000087, 0xff0000af, 0xff0000d7, 0xff0000ff, 0xff005f00, 0xff005f5f, 0xff005f87, 0xff005faf, 0xff005fd7, 0xff005fff,
@@ -57,7 +57,7 @@ public final class TerminalColorScheme {
         0xff808080, 0xff8a8a8a, 0xff949494, 0xff9e9e9e, 0xffa8a8a8, 0xffb2b2b2, 0xffbcbcbc, 0xffc6c6c6, 0xffd0d0d0, 0xffdadada, 0xffe4e4e4, 0xffeeeeee,
 
         // COLOR_INDEX_DEFAULT_FOREGROUND, COLOR_INDEX_DEFAULT_BACKGROUND and COLOR_INDEX_DEFAULT_CURSOR:
-        0xffc0caf5, 0xff1a1b26, 0xff7aa2f7};
+        0xffeeeeee, 0xff000000, 0xffff1744};
 
     public final int[] mDefaultColors = new int[TextStyle.NUM_INDEXED_COLORS];
 
@@ -117,7 +117,7 @@ public final class TerminalColorScheme {
         int brightness = TerminalColors.getPerceivedBrightnessOfColor(backgroundColor);
         if (brightness > 0) {
             if (brightness < 130)
-                mDefaultColors[TextStyle.COLOR_INDEX_CURSOR] = 0xff7aa2f7;
+                mDefaultColors[TextStyle.COLOR_INDEX_CURSOR] = 0xffffffff;
             else
                 mDefaultColors[TextStyle.COLOR_INDEX_CURSOR] = 0xff000000;
         }

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Tema gelap bergaya terminal Linux (aubergine + aksen oranye) -->
+    <!-- Tema NEXORA: hitam + aksen merah, wallpaper di belakang terminal -->
     <style name="Theme.Termux" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">@color/linux_panel_dark</item>
-        <item name="android:navigationBarColor">@color/linux_panel_dark</item>
-        <item name="android:colorPrimary">@color/linux_panel_dark</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorPrimary">@color/linux_panel</item>
         <item name="android:windowBackground">@color/linux_bg</item>
         <item name="android:colorAccent">@color/linux_accent</item>
         <item name="android:alertDialogTheme">@style/TermuxAlertDialogStyle</item>

@@ -2,26 +2,47 @@
 [ -f "$HOME/.termux/no-linux-style" ] && return 0 2>/dev/null
 case $- in *i*) ;; *) return 0 2>/dev/null ;; esac
 
-# Banner NEXORA (sekali per sesi)
-if [ -z "$NEXORA_BANNER_SHOWN" ] && [ -f "$PREFIX/etc/nexora-banner" ]; then
-  export NEXORA_BANNER_SHOWN=1
-  cat "$PREFIX/etc/nexora-banner"
-  printf '   \033[38;5;245mAndroid %s  |  %s  |  %s\033[0m\n\n' \
-    "$(getprop ro.build.version.release 2>/dev/null)" "$(uname -m)" "$(date +%H:%M)"
-fi
+# ---------- Banner (sekali per sesi) ----------
+__nexora_banner() {
+  local R=$'\e[1;31m' D=$'\e[0;31m' W=$'\e[1;37m' G=$'\e[0;90m' Z=$'\e[0m'
+  local os ker sh up
+  os="Android $(getprop ro.build.version.release 2>/dev/null)"
+  ker="$(uname -sr 2>/dev/null)"
+  sh="bash ${BASH_VERSION%%(*}"
+  up="$(uptime -p 2>/dev/null | sed 's/^up //')"
+  [ -z "$up" ] && up="0 min"
+  printf '\n'
+  printf '%s   _   _  _____ __  __  ___   ____      _    %s\n' "$R" "$Z"
+  printf '%s  | \\ | || ____|\\ \\/ / / _ \\ |  _ \\    / \\   %s\n' "$R" "$Z"
+  printf '%s  |  \\| ||  _|   \\  / | | | || |_) |  / _ \\  %s\n' "$R" "$Z"
+  printf '%s  | |\\  || |___  /  \\ | |_| ||  _ <  / ___ \\ %s\n' "$D" "$Z"
+  printf '%s  |_| \\_||_____|/_/\\_\\ \\___/ |_| \\_\\/_/   \\_\\%s\n' "$D" "$Z"
+  printf '%s     ─── A D V A N C E D   T E R M I N A L ───%s\n\n' "$G" "$Z"
+  printf '%s ╭──────────────────────────────────────────╮%s\n' "$R" "$Z"
+  printf '%s │%s %sOS     %s: %s%-30.30s%s %s│%s\n' "$R" "$Z" "$D" "$G" "$W" "$os" "$Z" "$R" "$Z"
+  printf '%s │%s %sKernel %s: %s%-30.30s%s %s│%s\n' "$R" "$Z" "$D" "$G" "$W" "$ker" "$Z" "$R" "$Z"
+  printf '%s │%s %sShell  %s: %s%-30.30s%s %s│%s\n' "$R" "$Z" "$D" "$G" "$W" "$sh" "$Z" "$R" "$Z"
+  printf '%s │%s %sUser   %s: %s%-30.30s%s %s│%s\n' "$R" "$Z" "$D" "$G" "$W" "$(whoami 2>/dev/null)" "$Z" "$R" "$Z"
+  printf '%s │%s %sUptime %s: %s%-30.30s%s %s│%s\n' "$R" "$Z" "$D" "$G" "$W" "$up" "$Z" "$R" "$Z"
+  printf '%s ╰──────────────────────────────────────────╯%s\n' "$R" "$Z"
+  printf '%s      ─── H A C K   T H E   F U T U R E ───%s\n\n' "$G" "$Z"
+}
+__nexora_banner
+unset -f __nexora_banner
 
+# ---------- Prompt ----------
 if [ -n "$BASH_VERSION" ]; then
   __nexora_prompt() {
     local ec=$?
-    local sym='\[\e[1;32m\]'
-    [ "$ec" -ne 0 ] && sym='\[\e[1;31m\]'
+    local sym='\[\e[1;31m\]'
+    [ "$ec" -ne 0 ] && sym='\[\e[1;33m\]'
     local br=""
     if command -v git >/dev/null 2>&1; then
       br=$(git symbolic-ref --short HEAD 2>/dev/null)
     fi
-    PS1='\[\e[1;34m\]┌──(\[\e[1;31m\]root@nexora\[\e[1;34m\])-[\[\e[1;37m\]\w\[\e[1;34m\]]'
+    PS1='\[\e[1;31m\][ \[\e[1;37m\]\u@\h\[\e[1;31m\] ] [ \[\e[1;37m\]\w\[\e[1;31m\] ]'
     [ -n "$br" ] && PS1+=" \[\e[1;35m\]($br)"
-    PS1+='\n\[\e[1;34m\]└─'"$sym"'# \[\e[0m\]'
+    PS1+='\n\[\e[1;31m\]└─'"$sym"'➤ \[\e[0m\]'
   }
   PROMPT_COMMAND=__nexora_prompt
 fi
@@ -35,5 +56,5 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias cls='clear'
 alias update='pkg update && pkg upgrade'
-export LS_COLORS="di=1;34:ln=1;36:ex=1;32:so=35:bd=33:cd=33:*.zip=31:*.tar=31:*.gz=31:*.apk=33"
+export LS_COLORS="di=1;31:ln=1;36:ex=1;32:so=35:bd=33:cd=33:*.zip=31:*.tar=31:*.gz=31:*.apk=33"
 export CLICOLOR=1
