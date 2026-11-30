@@ -150,6 +150,17 @@
             </intent-filter>
         </provider>
 
+        <!-- FileProvider khusus untuk memasang APK hasil unduhan sistem update NEXORA -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${TERMUX_PACKAGE_NAME}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/nexora_update_paths" />
+        </provider>
+
         <provider
             android:name=".app.TermuxOpenReceiver$ContentProvider"
             android:authorities="${TERMUX_PACKAGE_NAME}.files"

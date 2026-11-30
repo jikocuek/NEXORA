@@ -77,9 +77,8 @@ public final class TermuxService extends Service implements TermuxTask.TermuxTas
 
     /**
      * The foreground TermuxSessions which this service manages.
-     * Note that this list is observed by {@link TermuxActivity#mTermuxSessionListViewController},
-     * so any changes must be made on the UI thread and followed by a call to
-     * {@link ArrayAdapter#notifyDataSetChanged()} }.
+     * Any changes must be made on the UI thread and followed by a call to
+     * {@link TermuxActivity#termuxSessionListNotifyUpdated()}.
      */
     final List<TermuxSession> mTermuxSessions = new ArrayList<>();
 

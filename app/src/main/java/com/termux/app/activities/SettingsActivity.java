@@ -62,6 +62,7 @@ public class SettingsActivity extends AppCompatActivity {
             configureTermuxFloatPreference(context);
             configureTermuxTaskerPreference(context);
             configureTermuxWidgetPreference(context);
+            configureUpdatePreference(context);
             configureAboutPreference(context);
             configureDonatePreference(context);
         }
@@ -100,6 +101,17 @@ public class SettingsActivity extends AppCompatActivity {
                 // If failed to get app preferences, then likely app is not installed, so do not show its preference
                 termuxWidgetPreference.setVisible(preferences != null);
             }
+        }
+
+        private void configureUpdatePreference(@NonNull Context context) {
+            Preference p = findPreference("nexora_update");
+            if (p == null) return;
+            int b = com.termux.BuildConfig.NEXORA_BUILD;
+            p.setSummary("Terpasang: build " + (b > 0 ? String.valueOf(b) : "lokal") + " — ketuk untuk cek rilis GitHub terbaru");
+            p.setOnPreferenceClickListener(preference -> {
+                if (getActivity() != null) com.termux.app.NexoraUpdater.check(getActivity(), true);
+                return true;
+            });
         }
 
         private void configureAboutPreference(@NonNull Context context) {

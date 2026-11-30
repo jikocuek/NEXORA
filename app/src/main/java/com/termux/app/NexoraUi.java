@@ -27,6 +27,7 @@ import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
+import com.termux.BuildConfig;
 import com.termux.R;
 import com.termux.app.activities.HelpActivity;
 import com.termux.app.activities.SettingsActivity;
@@ -115,8 +116,11 @@ public class NexoraUi {
 
         ((ImageButton) activity.findViewById(R.id.nexora_btn_more)).setColorFilter(WHITE);
         activity.findViewById(R.id.nexora_btn_more).setOnClickListener(this::showMenu);
-        // Sesi dikelola lewat tab bar; drawer samping dikunci supaya tidak ada tombol ganda.
-        activity.getDrawer().setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        // Sesi dikelola lewat tab bar (menu sesi swipe/drawer sudah dihapus).
+        final TextView statusLeft = activity.findViewById(R.id.nx_status_left);
+        if (statusLeft != null) {
+            statusLeft.setText("NEXORA v2.1" + (BuildConfig.NEXORA_BUILD > 0 ? " #" + BuildConfig.NEXORA_BUILD : ""));
+        }
         // Ketuk logo = tampil/sembunyikan panel info.
         activity.findViewById(R.id.nexora_logo).setOnClickListener(v -> {
             mUserCollapsed = !mUserCollapsed;
@@ -155,6 +159,8 @@ public class NexoraUi {
         registerNetworkCallback();
         probeShell();
         mHandler.post(mTicker);
+        // Cek rilis GitHub terbaru (maks. 1x per jam) dan tawarkan update langsung.
+        NexoraUpdater.autoCheck(mActivity);
     }
 
     public void stop() {
@@ -389,30 +395,8 @@ public class NexoraUi {
 
     // ------------------------------------------------------------------ buttons
 
-    /** Buka folder home Termux di aplikasi File bawaan (beberapa cara, pakai yang tersedia). */
-    private void openFiles() {
-        final String authority = TermuxConstants.TERMUX_PACKAGE_NAME + ".documents";
-        final Uri root = DocumentsContract.buildRootUri(authority, TermuxConstants.TERMUX_HOME_DIR_PATH);
-        final Uri dir = DocumentsContract.buildDocumentUri(authority, TermuxConstants.TERMUX_HOME_DIR_PATH);
-
-        Intent[] tries = new Intent[]{
-            new Intent("android.provider.action.BROWSE").setData(root),
-            new Intent(Intent.ACTION_VIEW).setDataAndType(root, "vnd.android.document/root"),
-            new Intent(Intent.ACTION_VIEW).setDataAndType(dir, "vnd.android.document/directory"),
-        };
-        for (Intent i : tries) {
-            try {
-                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                mActivity.startActivity(i);
-                return;
-            } catch (Exception ignored) { }
-        }
-        mActivity.showToast("Aplikasi File tidak ditemukan", false);
-    }
-
     private void showMenu(View anchor) {
         PopupMenu m = new PopupMenu(mActivity, anchor);
-        m.getMenu().add(0, 1, 0, "File");
         m.getMenu().add(0, 2, 1, "Pengaturan");
         m.getMenu().add(0, 3, 2, (mUserCollapsed ? "Tampilkan" : "Sembunyikan") + " panel info");
         m.getMenu().add(0, 4, 3, "Keyboard");
@@ -420,10 +404,10 @@ public class NexoraUi {
         m.getMenu().add(0, 6, 5, "Ganti nama sesi");
         m.getMenu().add(0, 7, 6, "Reset terminal");
         m.getMenu().add(0, 8, 7, "Bantuan");
+        m.getMenu().add(0, 9, 8, "Cek update NEXORA");
         m.setOnMenuItemClickListener(item -> {
             TerminalSession cur = mActivity.getCurrentSession();
             switch (item.getItemId()) {
-                case 1: openFiles(); return true;
                 case 2: mActivity.startActivity(new Intent(mActivity, SettingsActivity.class)); return true;
                 case 3: mUserCollapsed = !mUserCollapsed; applyPanelVisibility(); return true;
                 case 4: mActivity.getTermuxTerminalViewClient().onToggleSoftKeyboardRequest(); return true;
@@ -431,6 +415,7 @@ public class NexoraUi {
                 case 6: if (cur != null) mActivity.getTermuxTerminalSessionClient().renameSession(cur); return true;
                 case 7: mActivity.resetTerminalSession(cur); return true;
                 case 8: mActivity.startActivity(new Intent(mActivity, HelpActivity.class)); return true;
+                case 9: NexoraUpdater.check(mActivity, true); return true;
             }
             return false;
         });

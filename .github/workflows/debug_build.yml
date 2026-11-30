@@ -28,6 +28,8 @@ jobs:
       - name: Build universal APK
         env:
           TERMUX_SPLIT_APKS_FOR_DEBUG_BUILDS: "0"
+          NEXORA_BUILD: ${{ github.run_number }}
+          NEXORA_REPO: ${{ github.repository }}
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug

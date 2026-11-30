@@ -8,6 +8,10 @@ android {
     def appVersionName = System.getenv("TERMUX_APP_VERSION_NAME") ?: ""
     def apkVersionTag = System.getenv("TERMUX_APK_VERSION_TAG") ?: ""
     def splitAPKsForDebugBuilds = System.getenv("TERMUX_SPLIT_APKS_FOR_DEBUG_BUILDS") ?: "0"
+    // Info build untuk sistem update: CI mengisi NEXORA_BUILD (nomor run) & NEXORA_REPO (owner/repo).
+    def nexoraBuildStr = System.getenv("NEXORA_BUILD") ?: "0"
+    def nexoraBuild = nexoraBuildStr.isInteger() ? nexoraBuildStr.toInteger() : 0
+    def nexoraRepo = System.getenv("NEXORA_REPO") ?: (project.findProperty("nexoraRepo") ?: "")
     def splitAPKsForReleaseBuilds = System.getenv("TERMUX_SPLIT_APKS_FOR_RELEASE_BUILDS") ?: "0" // F-Droid does not support split APKs #1904
 
     dependencies {
@@ -30,11 +34,15 @@ android {
         applicationId "com.termux"
         minSdkVersion project.properties.minSdkVersion.toInteger()
         targetSdkVersion project.properties.targetSdkVersion.toInteger()
-        versionCode 1002
+        // versionCode naik setiap build supaya APK baru bisa menimpa yang lama.
+        versionCode 1002 + nexoraBuild
         versionName "0.118.3"
 
         if (appVersionName) versionName = appVersionName
         validateVersionName(versionName)
+
+        buildConfigField "int", "NEXORA_BUILD", "${nexoraBuild}"
+        buildConfigField "String", "NEXORA_REPO", "\"${nexoraRepo}\""
 
         manifestPlaceholders.TERMUX_PACKAGE_NAME = "com.termux"
         manifestPlaceholders.TERMUX_APP_NAME = "NEXORA"

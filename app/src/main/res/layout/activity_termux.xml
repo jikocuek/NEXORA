@@ -183,80 +183,6 @@
                 android:scrollbars="vertical"
                 tools:ignore="UnusedAttribute" />
 
-            <LinearLayout
-                android:id="@+id/left_drawer"
-                android:layout_width="240dp"
-                android:layout_height="match_parent"
-                android:layout_gravity="start"
-                android:background="@color/linux_panel"
-                android:choiceMode="singleChoice"
-                android:divider="@android:color/transparent"
-                android:dividerHeight="0dp"
-                android:descendantFocusability="blocksDescendants"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:background="@color/linux_panel_dark"
-                    android:paddingStart="16dp"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="NEXORA"
-                        android:fontFamily="monospace"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.2"
-                        android:textSize="16sp"
-                        android:textColor="@color/linux_accent"
-                        tools:ignore="HardcodedText" />
-                    <ImageButton
-                        android:id="@+id/settings_button"
-                        android:visibility="gone"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:src="@drawable/ic_settings"
-                        android:background="@null"
-                        android:contentDescription="@string/action_open_settings" />
-                </LinearLayout>
-
-                <ListView
-                    android:id="@+id/terminal_sessions_list"
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_gravity="top"
-                    android:layout_weight="1"
-                    android:choiceMode="singleChoice"
-                    android:longClickable="true" />
-
-                <LinearLayout
-                    style="?android:attr/buttonBarStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/toggle_keyboard_button"
-                        style="@style/TermuxDrawerButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/action_toggle_soft_keyboard" />
-
-                    <Button
-                        android:id="@+id/new_session_button"
-                        android:visibility="gone"
-                        style="@style/TermuxDrawerButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/action_new_session" />
-                </LinearLayout>
-            </LinearLayout>
-
         </androidx.drawerlayout.widget.DrawerLayout>
 
         <!-- ============ NEXORA status bar (live) ============ -->
@@ -273,7 +199,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="NEXORA v2.0"
+                android:text="NEXORA v2.1"
                 android:textColor="#B0B0B0"
                 android:textSize="10sp"
                 tools:ignore="HardcodedText" />
