@@ -72,15 +72,28 @@ public final class NexoraUpdater {
 
     /** Dipanggil otomatis saat aplikasi dibuka; dibatasi 1x per jam dan diam kalau tidak ada update. */
     public static void autoCheck(Activity a) {
-        if (a == null || BuildConfig.NEXORA_REPO.isEmpty()) return;
-        SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        long last = sp.getLong(KEY_LAST_CHECK, 0L);
-        if (System.currentTimeMillis() - last < AUTO_INTERVAL_MS) return;
-        check(a, false);
+        try {
+            if (a == null || BuildConfig.NEXORA_REPO.isEmpty()) return;
+            SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            long last = sp.getLong(KEY_LAST_CHECK, 0L);
+            if (System.currentTimeMillis() - last < AUTO_INTERVAL_MS) return;
+            check(a, false);
+        } catch (Throwable t) {
+            // Cek otomatis tidak boleh menjatuhkan aplikasi.
+        }
     }
 
     /** @param manual true = beri tahu pengguna hasilnya walau tidak ada update / gagal. */
     public static void check(final Activity a, final boolean manual) {
+        try {
+            checkInternal(a, manual);
+        } catch (Throwable t) {
+            sChecking = false;
+            if (manual && a != null) toast(a, "Cek update gagal: " + t);
+        }
+    }
+
+    private static void checkInternal(final Activity a, final boolean manual) {
         if (a == null) return;
         if (sChecking || sDownloading) {
             if (manual) toast(a, "Update sedang diproses…");
@@ -97,14 +110,15 @@ public final class NexoraUpdater {
             final CheckResult res = new CheckResult();
             try {
                 res.release = fetchLatest();
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 res.error = (e instanceof IOException)
                     ? "Gagal terhubung ke GitHub. Cek koneksi internet."
-                    : String.valueOf(e.getMessage());
+                    : "Cek update gagal: " + e;
             }
             MAIN.post(() -> {
                 sChecking = false;
                 if (a.isFinishing() || a.isDestroyed()) return;
+                try {
                 if (res.error != null) {
                     if (manual) toast(a, res.error);
                     return;
@@ -119,6 +133,9 @@ public final class NexoraUpdater {
                     return;
                 }
                 showUpdateDialog(a, res.release);
+                } catch (Throwable t) {
+                    if (manual) toast(a, "Update gagal ditampilkan: " + t);
+                }
             });
         }, "nexora-update-check").start();
     }
@@ -211,6 +228,15 @@ public final class NexoraUpdater {
     }
 
     private static void startDownload(final Activity a, final Release r) {
+        try {
+            startDownloadInternal(a, r);
+        } catch (Throwable t) {
+            sDownloading = false;
+            toast(a, "Gagal memulai unduhan: " + t);
+        }
+    }
+
+    private static void startDownloadInternal(final Activity a, final Release r) {
         if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
             // Setelah izin diberikan & kembali ke app, cek otomatis berikutnya langsung menawarkan update lagi.
             a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_LAST_CHECK, 0L).apply();
@@ -304,10 +330,10 @@ public final class NexoraUpdater {
                 } finally {
                     c.disconnect();
                 }
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 error = (e instanceof IOException)
                     ? "Unduhan terputus. Cek koneksi internet lalu coba lagi."
-                    : String.valueOf(e.getMessage());
+                    : "Unduhan gagal: " + e;
             }
 
             final File apk = out;
@@ -333,8 +359,8 @@ public final class NexoraUpdater {
             i.setDataAndType(uri, "application/vnd.android.package-archive");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             a.startActivity(i);
-        } catch (Exception e) {
-            toast(a, "Gagal membuka installer: " + e.getMessage());
+        } catch (Throwable e) {
+            toast(a, "Gagal membuka installer: " + e);
         }
     }
 
