@@ -2,6 +2,10 @@ package com.termux.shared.terminal.io.extrakeys;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -29,6 +33,7 @@ import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.PopupWindow;
 
+import com.termux.shared.R;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -110,7 +115,7 @@ public final class ExtraKeysView extends GridLayout {
     /** Defines the default value for {@link #mButtonActiveTextColor}. */
     public static final int DEFAULT_BUTTON_ACTIVE_TEXT_COLOR = 0xFF1A1B26;
     /** Defines the default value for {@link #mButtonBackgroundColor}. */
-    public static final int DEFAULT_BUTTON_BACKGROUND_COLOR = 0x00000000;
+    public static final int DEFAULT_BUTTON_BACKGROUND_COLOR = 0xFF24283B;
     /** Defines the default value for {@link #mButtonActiveBackgroundColor}. */
     public static final int DEFAULT_BUTTON_ACTIVE_BACKGROUND_COLOR = 0xFF7AA2F7;
 
@@ -392,6 +397,12 @@ public final class ExtraKeysView extends GridLayout {
                 button.setTextColor(mButtonTextColor);
                 button.setAllCaps(mButtonTextAllCaps);
                 button.setPadding(0, 0, 0, 0);
+                button.setTextSize(13);
+                button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                button.setMinWidth(0);
+                button.setMinHeight(0);
+                styleKeyContent(button, buttonInfo.getKey());
+                restoreKeyBackground(button, buttonInfo);
 
                 button.setOnClickListener(view -> {
                     performExtraKeyButtonHapticFeedback(view, buttonInfo, button);
@@ -401,7 +412,7 @@ public final class ExtraKeysView extends GridLayout {
                 button.setOnTouchListener((view, event) -> {
                     switch (event.getAction()) {
                         case MotionEvent.ACTION_DOWN:
-                            view.setBackgroundColor(mButtonActiveBackgroundColor);
+                            view.setBackground(keyBackground(mButtonActiveBackgroundColor));
                             // Start long press scheduled executors which will be stopped in next MotionEvent
                             startScheduledExecutors(view, buttonInfo, button);
                             return true;
@@ -411,23 +422,23 @@ public final class ExtraKeysView extends GridLayout {
                                 // Show popup on swipe up
                                 if (mPopupWindow == null && event.getY() < 0) {
                                     stopScheduledExecutors();
-                                    view.setBackgroundColor(mButtonBackgroundColor);
+                                    restoreKeyBackground(view, buttonInfo);
                                     showPopup(view, buttonInfo.getPopup());
                                 }
                                 if (mPopupWindow != null && event.getY() > 0) {
-                                    view.setBackgroundColor(mButtonActiveBackgroundColor);
+                                    view.setBackground(keyBackground(mButtonActiveBackgroundColor));
                                     dismissPopup();
                                 }
                             }
                             return true;
 
                         case MotionEvent.ACTION_CANCEL:
-                            view.setBackgroundColor(mButtonBackgroundColor);
+                            restoreKeyBackground(view, buttonInfo);
                             stopScheduledExecutors();
                             return true;
 
                         case MotionEvent.ACTION_UP:
-                            view.setBackgroundColor(mButtonBackgroundColor);
+                            restoreKeyBackground(view, buttonInfo);
                             stopScheduledExecutors();
                             // If ACTION_UP up was not from a repetitive key or was with a key with a popup button
                             if (mLongPressCount == 0 || mPopupWindow != null) {
@@ -581,7 +592,7 @@ public final class ExtraKeysView extends GridLayout {
         button.setMinimumHeight(0);
         button.setWidth(width);
         button.setHeight(height);
-        button.setBackgroundColor(mButtonActiveBackgroundColor);
+        button.setBackground(keyBackground(mButtonActiveBackgroundColor));
         mPopupWindow = new PopupWindow(this);
         mPopupWindow.setWidth(LayoutParams.WRAP_CONTENT);
         mPopupWindow.setHeight(LayoutParams.WRAP_CONTENT);
@@ -627,6 +638,47 @@ public final class ExtraKeysView extends GridLayout {
             state.setIsActive(false);
 
         return true;
+    }
+
+    /** Keycap membulat dengan jarak antar tombol. */
+    public Drawable keyBackground(int color) {
+        float d = getResources().getDisplayMetrics().density;
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(8 * d);
+        int inset = Math.round(2.5f * d);
+        return new InsetDrawable(shape, inset);
+    }
+
+    /** Kembalikan latar tombol; tombol khusus (CTRL/ALT/...) yang aktif tetap menyala. */
+    private void restoreKeyBackground(View view, ExtraKeyButton info) {
+        boolean active = false;
+        if (isSpecialButton(info)) {
+            SpecialButtonState st = mSpecialButtons.get(SpecialButton.valueOf(info.getKey()));
+            active = st != null && st.isActive;
+        }
+        view.setBackground(keyBackground(active ? mButtonActiveBackgroundColor : mButtonBackgroundColor));
+    }
+
+    /** Panah digambar sebagai ikon vektor (tidak bergantung font), TAB ditulis jelas. */
+    private void styleKeyContent(Button button, String key) {
+        int icon = 0;
+        if ("UP".equals(key)) icon = R.drawable.ic_key_up;
+        else if ("DOWN".equals(key)) icon = R.drawable.ic_key_down;
+        else if ("LEFT".equals(key)) icon = R.drawable.ic_key_left;
+        else if ("RIGHT".equals(key)) icon = R.drawable.ic_key_right;
+        if (icon != 0) {
+            Drawable d = getContext().getDrawable(icon);
+            if (d != null) {
+                d = d.mutate();
+                d.setTint(mButtonTextColor);
+                button.setText("");
+                button.setCompoundDrawablesWithIntrinsicBounds(null, d, null, null);
+                button.setContentDescription(key);
+            }
+        } else if ("TAB".equals(key)) {
+            button.setText("TAB");
+        }
     }
 
     private Button createSpecialButton(String buttonKey, boolean needUpdate) {

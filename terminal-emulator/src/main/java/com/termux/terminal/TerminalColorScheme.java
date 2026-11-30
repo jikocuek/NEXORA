@@ -117,7 +117,7 @@ public final class TerminalColorScheme {
         int brightness = TerminalColors.getPerceivedBrightnessOfColor(backgroundColor);
         if (brightness > 0) {
             if (brightness < 130)
-                mDefaultColors[TextStyle.COLOR_INDEX_CURSOR] = 0xffffffff;
+                mDefaultColors[TextStyle.COLOR_INDEX_CURSOR] = 0xff7aa2f7;
             else
                 mDefaultColors[TextStyle.COLOR_INDEX_CURSOR] = 0xff000000;
         }
