@@ -113,12 +113,10 @@ public class NexoraUi {
         setRowIcon(mRowUser, R.drawable.ic_nx_user);
         setRowIcon(mRowUptime, R.drawable.ic_nx_clock);
 
-        for (int id : new int[]{R.id.nexora_btn_folder, R.id.nexora_btn_settings, R.id.nexora_btn_more})
-            ((ImageButton) activity.findViewById(id)).setColorFilter(WHITE);
-        activity.findViewById(R.id.nexora_btn_settings).setOnClickListener(v ->
-            activity.startActivity(new Intent(activity, SettingsActivity.class)));
-        activity.findViewById(R.id.nexora_btn_folder).setOnClickListener(v -> openFiles());
+        ((ImageButton) activity.findViewById(R.id.nexora_btn_more)).setColorFilter(WHITE);
         activity.findViewById(R.id.nexora_btn_more).setOnClickListener(this::showMenu);
+        // Sesi dikelola lewat tab bar; drawer samping dikunci supaya tidak ada tombol ganda.
+        activity.getDrawer().setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
         // Ketuk logo = tampil/sembunyikan panel info.
         activity.findViewById(R.id.nexora_logo).setOnClickListener(v -> {
             mUserCollapsed = !mUserCollapsed;
@@ -176,7 +174,7 @@ public class NexoraUi {
         float d = mActivity.getResources().getDisplayMetrics().density;
         android.graphics.drawable.Drawable dr = mActivity.getResources().getDrawable(resId, null).mutate();
         dr.setTint(GRAY);
-        int s = Math.round(15 * d);
+        int s = Math.round(13 * d);
         dr.setBounds(0, 0, s, s);
         row.setCompoundDrawables(dr, null, null, null);
     }
@@ -194,6 +192,7 @@ public class NexoraUi {
     private void updateInfo() {
         mRowOs.setText(row("OS", "Android " + Build.VERSION.RELEASE));
         String k = System.getProperty("os.version");
+        if (k != null && k.indexOf('-') > 0) k = k.substring(0, k.indexOf('-'));
         mRowKernel.setText(row("Kernel", "Linux " + (k == null ? "?" : k)));
         String sh = mShellVersion;
         mRowShell.setText(row("Shell", sh == null ? "bash" : sh));
@@ -317,9 +316,9 @@ public class NexoraUi {
         }
         ImageButton plus = new ImageButton(mActivity);
         plus.setImageResource(R.drawable.ic_nx_plus);
-        plus.setPadding(Math.round(10 * d), Math.round(10 * d), Math.round(10 * d), Math.round(10 * d));
+        plus.setPadding(Math.round(9 * d), Math.round(9 * d), Math.round(9 * d), Math.round(9 * d));
         plus.setBackground(outline(GRAY, 0x66000000, 12, d));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.round(46 * d), Math.round(40 * d));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.round(40 * d), Math.round(34 * d));
         lp.setMargins(Math.round(4 * d), 0, Math.round(4 * d), 0);
         plus.setLayoutParams(lp);
         plus.setContentDescription("New session");
@@ -340,9 +339,9 @@ public class NexoraUi {
         LinearLayout tab = new LinearLayout(mActivity);
         tab.setOrientation(LinearLayout.HORIZONTAL);
         tab.setGravity(Gravity.CENTER_VERTICAL);
-        tab.setPadding(Math.round(14 * d), 0, Math.round(6 * d), 0);
+        tab.setPadding(Math.round(12 * d), 0, Math.round(4 * d), 0);
         tab.setBackground(selected ? outline(GRAY, 0x80000000, 12, d) : null);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(40 * d));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(34 * d));
         lp.setMargins(Math.round(4 * d), 0, Math.round(4 * d), 0);
         tab.setLayoutParams(lp);
 
@@ -351,7 +350,7 @@ public class NexoraUi {
         TextView tv = new TextView(mActivity);
         tv.setText(label);
         tv.setTypeface(Typeface.MONOSPACE);
-        tv.setTextSize(14);
+        tv.setTextSize(13);
         tv.setSingleLine(true);
         tv.setMaxWidth(Math.round(150 * d));
         tv.setEllipsize(TextUtils.TruncateAt.END);
@@ -364,7 +363,7 @@ public class NexoraUi {
         close.setColorFilter(selected ? WHITE : DIM);
         int p = Math.round(8 * d);
         close.setPadding(p, p, p, p);
-        close.setLayoutParams(new LinearLayout.LayoutParams(Math.round(34 * d), Math.round(34 * d)));
+        close.setLayoutParams(new LinearLayout.LayoutParams(Math.round(30 * d), Math.round(30 * d)));
         close.setOnClickListener(v -> {
             if (ts.isRunning()) ts.finishIfRunning();
             else mActivity.getTermuxTerminalSessionClient().removeFinishedSession(ts);
@@ -390,32 +389,48 @@ public class NexoraUi {
 
     // ------------------------------------------------------------------ buttons
 
+    /** Buka folder home Termux di aplikasi File bawaan (beberapa cara, pakai yang tersedia). */
     private void openFiles() {
-        try {
-            Uri root = DocumentsContract.buildRootUri(TermuxConstants.TERMUX_PACKAGE_NAME + ".documents", "home");
-            Intent i = new Intent(Intent.ACTION_VIEW);
-            i.setDataAndType(root, "vnd.android.document/root");
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            mActivity.startActivity(i);
-        } catch (Exception e) {
-            mActivity.showToast("Tidak ada aplikasi file manager", false);
+        final String authority = TermuxConstants.TERMUX_PACKAGE_NAME + ".documents";
+        final Uri root = DocumentsContract.buildRootUri(authority, TermuxConstants.TERMUX_HOME_DIR_PATH);
+        final Uri dir = DocumentsContract.buildDocumentUri(authority, TermuxConstants.TERMUX_HOME_DIR_PATH);
+
+        Intent[] tries = new Intent[]{
+            new Intent("android.provider.action.BROWSE").setData(root),
+            new Intent(Intent.ACTION_VIEW).setDataAndType(root, "vnd.android.document/root"),
+            new Intent(Intent.ACTION_VIEW).setDataAndType(dir, "vnd.android.document/directory"),
+        };
+        for (Intent i : tries) {
+            try {
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                mActivity.startActivity(i);
+                return;
+            } catch (Exception ignored) { }
         }
+        mActivity.showToast("Aplikasi File tidak ditemukan", false);
     }
 
     private void showMenu(View anchor) {
         PopupMenu m = new PopupMenu(mActivity, anchor);
-        m.getMenu().add(0, 1, 0, (mUserCollapsed ? "Tampilkan" : "Sembunyikan") + " panel info");
-        m.getMenu().add(0, 2, 1, "Keyboard");
-        m.getMenu().add(0, 3, 2, "Tombol ekstra");
-        m.getMenu().add(0, 4, 3, "Daftar sesi");
-        m.getMenu().add(0, 5, 4, "Bantuan");
+        m.getMenu().add(0, 1, 0, "File");
+        m.getMenu().add(0, 2, 1, "Pengaturan");
+        m.getMenu().add(0, 3, 2, (mUserCollapsed ? "Tampilkan" : "Sembunyikan") + " panel info");
+        m.getMenu().add(0, 4, 3, "Keyboard");
+        m.getMenu().add(0, 5, 4, "Tombol ekstra");
+        m.getMenu().add(0, 6, 5, "Ganti nama sesi");
+        m.getMenu().add(0, 7, 6, "Reset terminal");
+        m.getMenu().add(0, 8, 7, "Bantuan");
         m.setOnMenuItemClickListener(item -> {
+            TerminalSession cur = mActivity.getCurrentSession();
             switch (item.getItemId()) {
-                case 1: mUserCollapsed = !mUserCollapsed; applyPanelVisibility(); return true;
-                case 2: mActivity.getTermuxTerminalViewClient().onToggleSoftKeyboardRequest(); return true;
-                case 3: mActivity.toggleTerminalToolbar(); return true;
-                case 4: mActivity.getDrawer().openDrawer(Gravity.START); return true;
-                case 5: mActivity.startActivity(new Intent(mActivity, HelpActivity.class)); return true;
+                case 1: openFiles(); return true;
+                case 2: mActivity.startActivity(new Intent(mActivity, SettingsActivity.class)); return true;
+                case 3: mUserCollapsed = !mUserCollapsed; applyPanelVisibility(); return true;
+                case 4: mActivity.getTermuxTerminalViewClient().onToggleSoftKeyboardRequest(); return true;
+                case 5: mActivity.toggleTerminalToolbar(); return true;
+                case 6: if (cur != null) mActivity.getTermuxTerminalSessionClient().renameSession(cur); return true;
+                case 7: mActivity.resetTerminalSession(cur); return true;
+                case 8: mActivity.startActivity(new Intent(mActivity, HelpActivity.class)); return true;
             }
             return false;
         });

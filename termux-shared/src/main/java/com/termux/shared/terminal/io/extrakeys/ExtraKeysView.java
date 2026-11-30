@@ -29,6 +29,8 @@ import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.PopupWindow;
 
+import com.termux.shared.R;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -385,12 +387,13 @@ public final class ExtraKeysView extends GridLayout {
                     button = createSpecialButton(buttonInfo.getKey(), true);
                     if (button == null) return;
                 } else {
-                    button = new Button(getContext(), null, android.R.attr.buttonBarButtonStyle);
+                    button = createKeyButton(buttonInfo.getKey());
                 }
 
-                button.setText(buttonInfo.getDisplay());
+                button.setText(labelFor(buttonInfo));
                 button.setTextColor(mButtonTextColor);
                 button.setAllCaps(mButtonTextAllCaps);
+                button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12.5f);
                 button.setPadding(0, 0, 0, 0);
                 button.setBackground(makeButtonBg(false));
 
@@ -452,7 +455,7 @@ public final class ExtraKeysView extends GridLayout {
                 LayoutParams param = new GridLayout.LayoutParams();
                 param.width = 0;
                 param.height = 0;
-                int m = Math.round(getResources().getDisplayMetrics().density * 4);
+                int m = Math.round(getResources().getDisplayMetrics().density * 3);
                 param.setMargins(m, m, m, m);
                 param.columnSpec = GridLayout.spec(col, GridLayout.FILL, 1.f);
                 param.rowSpec = GridLayout.spec(row, GridLayout.FILL, 1.f);
@@ -466,12 +469,49 @@ public final class ExtraKeysView extends GridLayout {
 
 
 
+    /** Tombol panah digambar sebagai ikon supaya tidak bergantung pada glyph font perangkat. */
+    private static class ArrowButton extends Button {
+        private final android.graphics.drawable.Drawable mIcon;
+        ArrowButton(Context context, int iconRes) {
+            super(context, null, android.R.attr.buttonBarButtonStyle);
+            mIcon = context.getResources().getDrawable(iconRes, null).mutate();
+        }
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            int size = Math.round(getResources().getDisplayMetrics().density * 16);
+            int l = (getWidth() - size) / 2, t = (getHeight() - size) / 2;
+            mIcon.setBounds(l, t, l + size, t + size);
+            mIcon.setTint(getCurrentTextColor());
+            mIcon.draw(canvas);
+        }
+    }
+
+    private Button createKeyButton(String key) {
+        if ("UP".equals(key)) return new ArrowButton(getContext(), R.drawable.ic_key_up);
+        if ("DOWN".equals(key)) return new ArrowButton(getContext(), R.drawable.ic_key_down);
+        if ("LEFT".equals(key)) return new ArrowButton(getContext(), R.drawable.ic_key_left);
+        if ("RIGHT".equals(key)) return new ArrowButton(getContext(), R.drawable.ic_key_right);
+        return new Button(getContext(), null, android.R.attr.buttonBarButtonStyle);
+    }
+
+    /** Label tombol: panah = kosong (digambar ikon), TAB/PGUP/PGDN = teks jelas. */
+    private static String labelFor(ExtraKeyButton info) {
+        String k = info.getKey();
+        if ("UP".equals(k) || "DOWN".equals(k) || "LEFT".equals(k) || "RIGHT".equals(k)) return "";
+        if ("TAB".equals(k)) return "TAB";
+        if ("PGUP".equals(k)) return "PGUP";
+        if ("PGDN".equals(k)) return "PGDN";
+        return info.getDisplay();
+    }
+
+
     /** Tombol rounded dengan garis tepi abu-abu, gaya NEXORA. */
     android.graphics.drawable.Drawable makeButtonBg(boolean active) {
         float d = getResources().getDisplayMetrics().density;
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
         g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
-        g.setCornerRadius(12 * d);
+        g.setCornerRadius(10 * d);
         g.setColor(active ? mButtonActiveBackgroundColor : mButtonBackgroundColor);
         g.setStroke(Math.max(1, Math.round(1.2f * d)), 0xCCBDBDBD);
         return g;

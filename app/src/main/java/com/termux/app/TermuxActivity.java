@@ -690,6 +690,10 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         b.show();
     }
 
+    void resetTerminalSession(TerminalSession session) {
+        onResetTerminalSession(session);
+    }
+
     private void onResetTerminalSession(TerminalSession session) {
         if (session != null) {
             session.reset();
