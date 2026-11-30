@@ -2,19 +2,25 @@
 [ -f "$HOME/.termux/no-linux-style" ] && return 0 2>/dev/null
 case $- in *i*) ;; *) return 0 2>/dev/null ;; esac
 
-# ---------- Prompt: NEXORA/ROOT ----------
+# ---------- Prompt: NEXORA // CYBER ----------
 if [ -n "$BASH_VERSION" ]; then
   __nexora_prompt() {
     local ec=$?
-    local sym='\[\e[1;37m\]'
-    [ "$ec" -ne 0 ] && sym='\[\e[1;31m\]'
-    PS1='\[\e[1;37m\]NEXORA/ROOT\[\e[0m\]'
-    # tampilkan folder hanya kalau bukan di home
-    [ "$PWD" != "$HOME" ] && PS1+=' \[\e[0;90m\]\W\[\e[0m\]'
-    PS1+=" $sym➤ \[\e[0m\]"
+    local g='\[\e[1;32m\]' r='\[\e[1;31m\]' c='\[\e[0;36m\]' x='\[\e[0m\]'
+    local sym="$r"
+    [ "$ec" -eq 0 ] && sym="$g"
+    PS1="${g}┌──(${r}root㉿nexora${g})-[${c}\w${g}]${x}\n${g}└─${sym}#${x} "
   }
   PROMPT_COMMAND=__nexora_prompt
 fi
+
+# ---------- Banner ----------
+__nexora_banner() {
+  printf '\e[1;32m'
+  printf '  ┏┓╻ ┏━╸ ╲ ╱ ┏━┓ ┏━┓ ┏━┓\n  ┃┗┫ ┣╸   ╳  ┃ ┃ ┣┳┛ ┣━┫\n  ╹ ╹ ┗━╸ ╱ ╲ ┗━┛ ╹┗╸ ╹ ╹\n'
+  printf '\e[1;31m  [ CYBER SECURITY TERMINAL ]  \e[0;90m:: \e[1;32mACCESS GRANTED\e[0m\n\n'
+}
+case "$NEXORA_BANNER_SHOWN" in 1) ;; *) NEXORA_BANNER_SHOWN=1; __nexora_banner ;; esac
 
 alias ls='ls --color=auto'
 alias ll='ls -alFh --color=auto'
@@ -25,5 +31,5 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias cls='clear'
 alias update='pkg update && pkg upgrade'
-export LS_COLORS="di=1;37:ln=1;36:ex=1;32:so=35:bd=33:cd=33:*.zip=31:*.tar=31:*.gz=31:*.apk=33"
+export LS_COLORS="di=1;36:ln=1;35:ex=1;32:so=35:bd=33:cd=33:*.zip=1;31:*.tar=1;31:*.gz=1;31:*.apk=1;33:*.sh=1;32"
 export CLICOLOR=1

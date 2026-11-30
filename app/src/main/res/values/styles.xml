@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Tema NEXORA: hitam + aksen merah, wallpaper di belakang terminal -->
+    <!-- Tema NEXORA cyber: hitam + hijau neon + aksen merah, wallpaper di belakang terminal -->
     <style name="Theme.Termux" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -22,6 +22,10 @@
 
     <style name="TermuxAlertDialogStyle" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:colorAccent">@color/linux_accent</item>
+        <item name="android:windowBackground">@drawable/nx_dialog_bg</item>
+        <item name="android:textColorPrimary">@color/linux_text</item>
+        <item name="android:textColorSecondary">@color/linux_text_dim</item>
+        <item name="android:textColor">@color/linux_text</item>
     </style>
 
     <style name="TermuxDrawerButton" parent="@android:style/Widget.Material.Button.Borderless">
@@ -36,7 +40,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:textSize">11sp</item>
-        <item name="android:textColor">#EEEEEE</item>
+        <item name="android:textColor">#B8FFE0</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:drawablePadding">8dp</item>

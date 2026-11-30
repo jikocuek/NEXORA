@@ -14,10 +14,11 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
+import android.app.AlertDialog;
 import androidx.core.content.FileProvider;
 
 import com.termux.BuildConfig;
+import com.termux.R;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -200,8 +201,8 @@ public final class NexoraUpdater {
             + "\nBuild " + r.build + " (terpasang: "
             + (BuildConfig.NEXORA_BUILD > 0 ? "build " + BuildConfig.NEXORA_BUILD : "build lokal") + ")"
             + (r.size > 0 ? "\nUkuran: " + fmtSize(r.size) : "");
-        new AlertDialog.Builder(a)
-            .setTitle("Update NEXORA tersedia")
+        new AlertDialog.Builder(a, R.style.TermuxAlertDialogStyle)
+            .setTitle("[!] UPDATE NEXORA TERSEDIA")
             .setMessage(msg)
             .setPositiveButton("Update sekarang", (d, w) -> startDownload(a, r))
             .setNegativeButton("Nanti", null)
@@ -213,8 +214,8 @@ public final class NexoraUpdater {
         if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
             // Setelah izin diberikan & kembali ke app, cek otomatis berikutnya langsung menawarkan update lagi.
             a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_LAST_CHECK, 0L).apply();
-            new AlertDialog.Builder(a)
-                .setTitle("Izin pemasangan")
+            new AlertDialog.Builder(a, R.style.TermuxAlertDialogStyle)
+                .setTitle("[!] IZIN PEMASANGAN")
                 .setMessage("Izinkan NEXORA memasang aplikasi dari sumber ini, lalu kembali ke NEXORA untuk melanjutkan update.")
                 .setPositiveButton("Buka pengaturan", (d, w) -> {
                     try {
@@ -236,6 +237,8 @@ public final class NexoraUpdater {
         int pad = Math.round(20 * d);
         box.setPadding(pad, pad, pad, Math.round(8 * d));
         final TextView label = new TextView(a);
+        label.setTextColor(0xFF00FF9C);
+        label.setTypeface(android.graphics.Typeface.MONOSPACE);
         label.setText("Mengunduh… 0%");
         final ProgressBar bar = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
@@ -243,8 +246,8 @@ public final class NexoraUpdater {
         box.addView(bar, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        final AlertDialog dlg = new AlertDialog.Builder(a)
-            .setTitle("Mengunduh NEXORA build " + r.build)
+        final AlertDialog dlg = new AlertDialog.Builder(a, R.style.TermuxAlertDialogStyle)
+            .setTitle("DOWNLOAD PAYLOAD :: build " + r.build)
             .setView(box)
             .setCancelable(false)
             .setNegativeButton("Batal", (dd, w) -> cancelled[0] = true)

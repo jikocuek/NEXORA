@@ -51,9 +51,10 @@ import java.util.Locale;
  */
 public class NexoraUi {
 
-    private static final int GRAY = 0xFFBDBDBD;
-    private static final int WHITE = 0xFFFFFFFF;
-    private static final int DIM = 0xFF8A8A8A;
+    private static final int GRAY = 0xFF1FD18A;
+    private static final int WHITE = 0xFF00FF9C;
+    private static final int DIM = 0xFF2E7D5B;
+    private static final int RED = 0xFFFF1744;
 
     private final TermuxActivity mActivity;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -91,7 +92,9 @@ public class NexoraUi {
         public void run() {
             if (!mRunning) return;
             updateInfo();
-            if (mTick++ % 3 == 0) updateStatus();
+            if (mTick % 3 == 0) updateStatus();
+            if (mTick % 11 == 5) glitchLogo();
+            mTick++;
             mHandler.postDelayed(this, 1000);
         }
     };
@@ -159,6 +162,7 @@ public class NexoraUi {
         registerNetworkCallback();
         probeShell();
         mHandler.post(mTicker);
+        startFx();
         // Cek rilis GitHub terbaru (maks. 1x per jam) dan tawarkan update langsung.
         NexoraUpdater.autoCheck(mActivity);
     }
@@ -166,12 +170,48 @@ public class NexoraUi {
     public void stop() {
         mRunning = false;
         mHandler.removeCallbacks(mTicker);
+        stopFx();
         try { mActivity.unregisterReceiver(mBatteryReceiver); } catch (Exception ignored) { }
         try {
             if (mConnectivity != null && mNetCallback != null)
                 mConnectivity.unregisterNetworkCallback(mNetCallback);
         } catch (Exception ignored) { }
         mNetCallback = null;
+    }
+
+    // ------------------------------------------------------------------ efek cyber
+
+    private android.animation.ObjectAnimator mLogoPulse;
+
+    private void startFx() {
+        View logo = mActivity.findViewById(R.id.nexora_logo);
+        if (logo == null || mLogoPulse != null) return;
+        mLogoPulse = android.animation.ObjectAnimator.ofFloat(logo, "alpha", 1f, 0.7f);
+        mLogoPulse.setDuration(1300);
+        mLogoPulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        mLogoPulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        mLogoPulse.start();
+    }
+
+    private void stopFx() {
+        if (mLogoPulse != null) {
+            mLogoPulse.cancel();
+            mLogoPulse = null;
+        }
+        View logo = mActivity.findViewById(R.id.nexora_logo);
+        if (logo != null) {
+            logo.setAlpha(1f);
+            logo.setTranslationX(0f);
+        }
+    }
+
+    /** Getar singkat pada logo, seperti glitch layar. */
+    private void glitchLogo() {
+        final View logo = mActivity.findViewById(R.id.nexora_logo);
+        if (logo == null) return;
+        float d = mActivity.getResources().getDisplayMetrics().density;
+        logo.setTranslationX((Math.random() < 0.5 ? -1 : 1) * (4 + 6 * (float) Math.random()) * d);
+        logo.postDelayed(() -> logo.setTranslationX(0f), 90);
     }
 
     // ------------------------------------------------------------------ info panel
@@ -189,7 +229,7 @@ public class NexoraUi {
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
         String l = String.format(Locale.US, "%-7s: ", label);
         sb.append(l);
-        sb.setSpan(new android.text.style.ForegroundColorSpan(0xFFB0B0B0), 0, l.length(),
+        sb.setSpan(new android.text.style.ForegroundColorSpan(0xFF00FF9C), 0, l.length(),
             android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sb.append(value);
         return sb;
@@ -297,10 +337,10 @@ public class NexoraUi {
         } catch (Exception ignored) { }
         mStatusMid.setText(sb);
 
-        mStatusNet.setText(mOnline ? "ONLINE" : "OFFLINE");
-        mStatusNet.setTextColor(mOnline ? GRAY : DIM);
+        mStatusNet.setText(mOnline ? "SECURE LINK" : "NO SIGNAL");
+        mStatusNet.setTextColor(mOnline ? WHITE : RED);
         android.graphics.drawable.Drawable dot = mStatusNet.getCompoundDrawables()[2];
-        if (dot != null) dot.mutate().setTint(mOnline ? WHITE : 0xFF555555);
+        if (dot != null) dot.mutate().setTint(mOnline ? WHITE : RED);
     }
 
     // ------------------------------------------------------------------ tabs
@@ -322,8 +362,9 @@ public class NexoraUi {
         }
         ImageButton plus = new ImageButton(mActivity);
         plus.setImageResource(R.drawable.ic_nx_plus);
+        plus.setColorFilter(RED);
         plus.setPadding(Math.round(9 * d), Math.round(9 * d), Math.round(9 * d), Math.round(9 * d));
-        plus.setBackground(outline(GRAY, 0x66000000, 12, d));
+        plus.setBackground(outline(RED, 0x66000000, 4, d));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.round(40 * d), Math.round(34 * d));
         lp.setMargins(Math.round(4 * d), 0, Math.round(4 * d), 0);
         plus.setLayoutParams(lp);
@@ -346,13 +387,13 @@ public class NexoraUi {
         tab.setOrientation(LinearLayout.HORIZONTAL);
         tab.setGravity(Gravity.CENTER_VERTICAL);
         tab.setPadding(Math.round(12 * d), 0, Math.round(4 * d), 0);
-        tab.setBackground(selected ? outline(GRAY, 0x80000000, 12, d) : null);
+        tab.setBackground(selected ? outline(WHITE, 0xB3002A14, 4, d) : outline(0x552E7D5B, 0x66000000, 4, d));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(34 * d));
         lp.setMargins(Math.round(4 * d), 0, Math.round(4 * d), 0);
         tab.setLayoutParams(lp);
 
         String name = ts.mSessionName;
-        String label = number + ": " + (TextUtils.isEmpty(name) ? "Termux" : name);
+        String label = "[" + number + "] " + (TextUtils.isEmpty(name) ? "root" : name);
         TextView tv = new TextView(mActivity);
         tv.setText(label);
         tv.setTypeface(Typeface.MONOSPACE);
