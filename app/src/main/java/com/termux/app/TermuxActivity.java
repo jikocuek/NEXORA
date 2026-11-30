@@ -123,6 +123,9 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
      */
     ExtraKeysView mExtraKeysView;
 
+    /** Tampilan NEXORA (tab bar, panel info & status bar real-time). */
+    private NexoraUi mNexoraUi;
+
     /**
      * The termux sessions list controller.
      */
@@ -236,6 +239,8 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
 
         setToggleKeyboardView();
 
+        mNexoraUi = new NexoraUi(this);
+
         registerForContextMenu(mTerminalView);
 
         // Start the {@link TermuxService} and make it run regardless of who is bound to it
@@ -288,6 +293,8 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         if (mTermuxTerminalViewClient != null)
             mTermuxTerminalViewClient.onResume();
 
+        if (mNexoraUi != null) mNexoraUi.start();
+
         isOnResumeAfterOnCreate = false;
     }
 
@@ -300,6 +307,8 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         if (mIsInvalidState) return;
 
         mIsVisible = false;
+
+        if (mNexoraUi != null) mNexoraUi.stop();
 
         if (mTermuxTerminalSessionClient != null)
             mTermuxTerminalSessionClient.onStop();
@@ -779,7 +788,9 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
 
 
     public void termuxSessionListNotifyUpdated() {
-        mTermuxSessionListViewController.notifyDataSetChanged();
+        if (mTermuxSessionListViewController != null)
+            mTermuxSessionListViewController.notifyDataSetChanged();
+        if (mNexoraUi != null) mNexoraUi.refreshTabs();
     }
 
     public boolean isVisible() {

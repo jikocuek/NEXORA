@@ -3,8 +3,8 @@
     <color name="linux_bg">#000000</color>
     <color name="linux_panel">#E6080808</color>
     <color name="linux_panel_dark">#00000000</color>
-    <color name="linux_accent">#E53935</color>
+    <color name="linux_accent">#BDBDBD</color>
     <color name="linux_text">#EEEEEE</color>
     <color name="linux_text_dim">#8A8A8A</color>
-    <color name="linux_selected">#33E53935</color>
+    <color name="linux_selected">#33FFFFFF</color>
 </resources>

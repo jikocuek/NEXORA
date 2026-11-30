@@ -15,21 +15,21 @@ public final class TerminalColorScheme {
     private static final int[] DEFAULT_COLORSCHEME = {
         // 16 original colors. First 8 are dim.
         0xff0a0a0a, // black
-        0xffe53935, // dim red
-        0xff4caf50, // dim green
-        0xffffb300, // dim yellow
-        0xff5c7cfa, // dim blue
-        0xffd05ce3, // dim magenta
-        0xff26c6da, // dim cyan
-        0xffcfcfcf, // dim white
+        0xffd0d0d0, // dim red
+        0xffb8b8b8, // dim green
+        0xffc4c4c4, // dim yellow
+        0xff9e9e9e, // dim blue
+        0xffaaaaaa, // dim magenta
+        0xffcccccc, // dim cyan
+        0xffd8d8d8, // dim white
         // Second 8 are bright:
-        0xff5a5a5a, // medium grey
-        0xffff5252, // bright red
-        0xff69f0ae, // bright green
-        0xffffd740, // bright yellow
-        0xff82a1ff, // light blue
-        0xffe27bf0, // bright magenta
-        0xff6effff, // bright cyan
+        0xff6a6a6a, // medium grey
+        0xfff2f2f2, // bright red
+        0xffe0e0e0, // bright green
+        0xffeaeaea, // bright yellow
+        0xffc8c8c8, // light blue
+        0xffd4d4d4, // bright magenta
+        0xffe6e6e6, // bright cyan
         0xffffffff, // bright white
 
         // 216 color cube, six shades of each color:
@@ -57,7 +57,7 @@ public final class TerminalColorScheme {
         0xff808080, 0xff8a8a8a, 0xff949494, 0xff9e9e9e, 0xffa8a8a8, 0xffb2b2b2, 0xffbcbcbc, 0xffc6c6c6, 0xffd0d0d0, 0xffdadada, 0xffe4e4e4, 0xffeeeeee,
 
         // COLOR_INDEX_DEFAULT_FOREGROUND, COLOR_INDEX_DEFAULT_BACKGROUND and COLOR_INDEX_DEFAULT_CURSOR:
-        0xffeeeeee, 0xff000000, 0xffff1744};
+        0xffeeeeee, 0xff000000, 0xffd0d0d0};
 
     public final int[] mDefaultColors = new int[TextStyle.NUM_INDEXED_COLORS];
 

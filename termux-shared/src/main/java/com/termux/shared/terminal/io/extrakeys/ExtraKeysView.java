@@ -106,13 +106,13 @@ public final class ExtraKeysView extends GridLayout {
 
 
     /** Defines the default value for {@link #mButtonTextColor}. */
-    public static final int DEFAULT_BUTTON_TEXT_COLOR = 0xFFFFFFFF;
+    public static final int DEFAULT_BUTTON_TEXT_COLOR = 0xFFF2F2F2;
     /** Defines the default value for {@link #mButtonActiveTextColor}. */
-    public static final int DEFAULT_BUTTON_ACTIVE_TEXT_COLOR = 0xFFFF5252;
+    public static final int DEFAULT_BUTTON_ACTIVE_TEXT_COLOR = 0xFF000000;
     /** Defines the default value for {@link #mButtonBackgroundColor}. */
-    public static final int DEFAULT_BUTTON_BACKGROUND_COLOR = 0x66000000;
+    public static final int DEFAULT_BUTTON_BACKGROUND_COLOR = 0x8C000000;
     /** Defines the default value for {@link #mButtonActiveBackgroundColor}. */
-    public static final int DEFAULT_BUTTON_ACTIVE_BACKGROUND_COLOR = 0xCCE53935;
+    public static final int DEFAULT_BUTTON_ACTIVE_BACKGROUND_COLOR = 0xE6FFFFFF;
 
 
     /** Defines the minimum allowed duration in milliseconds for {@link #mLongPressTimeout}. */
@@ -466,14 +466,14 @@ public final class ExtraKeysView extends GridLayout {
 
 
 
-    /** Tombol rounded dengan garis tepi merah, gaya NEXORA. */
-    private android.graphics.drawable.Drawable makeButtonBg(boolean active) {
+    /** Tombol rounded dengan garis tepi abu-abu, gaya NEXORA. */
+    android.graphics.drawable.Drawable makeButtonBg(boolean active) {
         float d = getResources().getDisplayMetrics().density;
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
         g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
         g.setCornerRadius(12 * d);
         g.setColor(active ? mButtonActiveBackgroundColor : mButtonBackgroundColor);
-        g.setStroke(Math.max(1, Math.round(1.2f * d)), 0xFFE53935);
+        g.setStroke(Math.max(1, Math.round(1.2f * d)), 0xCCBDBDBD);
         return g;
     }
 

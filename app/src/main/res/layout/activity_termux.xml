@@ -17,11 +17,176 @@
         android:layout_marginVertical="0dp"
         android:orientation="vertical">
 
+        <!-- ============ NEXORA header: tab bar + logo + info (live) ============ -->
+        <LinearLayout
+            android:id="@+id/nexora_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <HorizontalScrollView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:fillViewport="false"
+                    android:scrollbars="none">
+                    <LinearLayout
+                        android:id="@+id/nexora_tabs"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <ImageButton
+                    android:id="@+id/nexora_btn_folder"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:padding="10dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Files"
+                    android:src="@drawable/ic_nx_folder"
+                    tools:ignore="HardcodedText" />
+                <ImageButton
+                    android:id="@+id/nexora_btn_settings"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:padding="10dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/action_open_settings"
+                    android:src="@drawable/ic_settings" />
+                <ImageButton
+                    android:id="@+id/nexora_btn_more"
+                    android:layout_width="40dp"
+                    android:layout_height="44dp"
+                    android:padding="8dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Menu"
+                    android:src="@drawable/ic_nx_more"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/nx_line" />
+
+            <LinearLayout
+                android:id="@+id/nexora_info_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="8dp">
+
+                <ImageView
+                    android:id="@+id/nexora_logo"
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginHorizontal="24dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/nexora_logo"
+                    android:contentDescription="NEXORA"
+                    tools:ignore="HardcodedText" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <View android:layout_width="0dp" android:layout_height="1dp"
+                        android:layout_weight="1" android:layout_marginStart="28dp"
+                        android:background="@drawable/nx_line" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.45"
+                        android:text="ADVANCED TERMINAL"
+                        android:textColor="#B0B0B0"
+                        android:textSize="10sp"
+                        tools:ignore="HardcodedText" />
+                    <View android:layout_width="0dp" android:layout_height="1dp"
+                        android:layout_weight="1" android:layout_marginEnd="28dp"
+                        android:background="@drawable/nx_line" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/nexora_info_box"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="6dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/nx_info_box"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:src="@drawable/nexora_emblem"
+                        android:contentDescription="N"
+                        tools:ignore="HardcodedText" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="80dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="@drawable/nx_line" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView android:id="@+id/nx_row_os" style="@style/NxInfoRow" />
+                        <TextView android:id="@+id/nx_row_kernel" style="@style/NxInfoRow" />
+                        <TextView android:id="@+id/nx_row_shell" style="@style/NxInfoRow" />
+                        <TextView android:id="@+id/nx_row_user" style="@style/NxInfoRow" />
+                        <TextView android:id="@+id/nx_row_uptime" style="@style/NxInfoRow" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <View android:layout_width="0dp" android:layout_height="1dp"
+                        android:layout_weight="1" android:layout_marginStart="8dp"
+                        android:background="@drawable/nx_line" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.5"
+                        android:text="HACK THE FUTURE"
+                        android:textColor="#B0B0B0"
+                        android:textSize="11sp"
+                        tools:ignore="HardcodedText" />
+                    <View android:layout_width="0dp" android:layout_height="1dp"
+                        android:layout_weight="1" android:layout_marginEnd="8dp"
+                        android:background="@drawable/nx_line" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
         <androidx.drawerlayout.widget.DrawerLayout
             android:id="@+id/drawer_layout"
             android:layout_width="match_parent"
-            android:layout_alignParentTop="true"
-            android:layout_above="@+id/terminal_toolbar_view_pager"
+            android:layout_below="@+id/nexora_header"
+            android:layout_above="@+id/nexora_status_bar"
             android:layout_height="match_parent">
 
             <com.termux.view.TerminalView
@@ -108,11 +273,53 @@
 
         </androidx.drawerlayout.widget.DrawerLayout>
 
+        <!-- ============ NEXORA status bar (live) ============ -->
+        <LinearLayout
+            android:id="@+id/nexora_status_bar"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_above="@+id/terminal_toolbar_view_pager"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+            <TextView
+                android:id="@+id/nx_status_left"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="NEXORA v2.0"
+                android:textColor="#B0B0B0"
+                android:textSize="11sp"
+                tools:ignore="HardcodedText" />
+            <TextView
+                android:id="@+id/nx_status_mid"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="#8A8A8A"
+                android:textSize="10sp" />
+            <TextView
+                android:id="@+id/nx_status_net"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableEnd="@drawable/nx_status_dot"
+                android:drawablePadding="6dp"
+                android:fontFamily="monospace"
+                android:text="ONLINE"
+                android:textColor="#B0B0B0"
+                android:textSize="11sp"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+
         <androidx.viewpager.widget.ViewPager
             android:id="@+id/terminal_toolbar_view_pager"
             android:visibility="gone"
             android:layout_width="match_parent"
-            android:layout_height="37.5dp"
+            android:layout_height="50dp"
             android:background="@android:color/transparent"
             android:layout_alignParentBottom="true" />
 
