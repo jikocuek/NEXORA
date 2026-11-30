@@ -15,7 +15,6 @@ import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.Process;
 import android.os.SystemClock;
 import android.provider.DocumentsContract;
 import android.text.TextUtils;
@@ -198,7 +197,7 @@ public class NexoraUi {
         mRowKernel.setText(row("Kernel", "Linux " + (k == null ? "?" : k)));
         String sh = mShellVersion;
         mRowShell.setText(row("Shell", sh == null ? "bash" : sh));
-        int uid = Process.myUid() % 100000;
+        int uid = android.os.Process.myUid() % 100000;
         mRowUser.setText(row("User", "u0_a" + (uid - 10000)));
         mRowUptime.setText(row("Uptime", mClockFormat.format(new Date()) + " " + formatUptime()));
     }
@@ -218,7 +217,7 @@ public class NexoraUi {
             try {
                 File bash = new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "bash");
                 if (!bash.exists()) { mShellProbeStarted = false; return; }
-                Process p = new ProcessBuilder(bash.getAbsolutePath(), "--version").redirectErrorStream(true).start();
+                java.lang.Process p = new ProcessBuilder(bash.getAbsolutePath(), "--version").redirectErrorStream(true).start();
                 try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
                     String line = r.readLine(); // GNU bash, version 5.2.37(1)-release (...)
                     if (line != null) {
